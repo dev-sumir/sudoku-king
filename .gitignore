@@ -1,0 +1,19 @@
+# Dependencies & environments
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Build & logs
+dist/
+dist-ssr/
+logs/
+*.log
+*.local
+
+# Editor & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
