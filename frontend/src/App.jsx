@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Classic } from '@theme-toggles/react';
 import '@theme-toggles/react/styles/classic.css';
 import './App.css';
@@ -8,6 +8,8 @@ import MagnetLines from './components/MagnetLines';
 import SudokuKingLogo from './components/SudokuKingLogo';
 import ArenaLoader from './components/ArenaLoader';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'https://sudoku-king.onrender.com';
+
 function App() {
   const [difficulty, setDifficulty] = useState('easy');
   const [gameStarted, setGameStarted] = useState(false);
@@ -15,10 +17,16 @@ function App() {
   const [gameId, setGameId] = useState(0);
   const [loaderKey, setLoaderKey] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const [theme, setTheme] = useState('dark'); // 'dark' | 'light'
 
   const pendingDataRef = useRef(null);
   const loaderDoneRef = useRef(false);
+
+  // Wake up Render backend while user is on the home screen
+  useEffect(() => {
+    fetch(`${API_BASE}/health`).catch(() => {});
+  }, []);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
 
@@ -41,18 +49,20 @@ function App() {
   const handleStartGame = async (selectedLevel = difficulty) => {
     pendingDataRef.current = null;
     loaderDoneRef.current = false;
+    setErrorMsg('');
     setLoaderKey((k) => k + 1);
     setIsLoading(true);
     try {
-      const res = await fetch(`https://sudoku-king.onrender.com/api/new-game?difficulty=${selectedLevel}`);
-      if (!res.ok) throw new Error('Failed to fetch puzzle');
+      const res = await fetch(`${API_BASE}/api/new-game?difficulty=${selectedLevel}`);
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
       const data = await res.json();
       pendingDataRef.current = data;
       finalizeStartGame();
-    } catch {
+    } catch (err) {
       pendingDataRef.current = null;
       loaderDoneRef.current = false;
       setIsLoading(false);
+      setErrorMsg(err?.message || 'Unable to reach game server. Please try again.');
     }
   };
 
@@ -122,13 +132,16 @@ function App() {
             onComplete={handleLoaderComplete}
           />
         ) : !gameStarted || !gameData ? (
-          <HomeScreen
-            difficulty={difficulty}
-            onSelectDifficulty={setDifficulty}
-            onStartGame={() => handleStartGame(difficulty)}
-            isLoading={isLoading}
-            theme={theme}
-          />
+          <div className="home-stage">
+            <HomeScreen
+              difficulty={difficulty}
+              onSelectDifficulty={setDifficulty}
+              onStartGame={() => handleStartGame(difficulty)}
+              isLoading={isLoading}
+              theme={theme}
+            />
+            {errorMsg && <p className="api-error-banner" role="alert">{errorMsg}</p>}
+          </div>
         ) : (
           <GameScreen
             key={gameId}

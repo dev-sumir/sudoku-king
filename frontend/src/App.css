@@ -153,6 +153,25 @@ body,
   padding: 8px 0;
 }
 
+.home-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+
+.api-error-banner {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(159, 18, 57, 0.25);
+  border: 1px solid #fb7185;
+  color: #fb7185;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 /* ================= HOME SCREEN ================= */
 .home-screen {
   --preview-size: min(410px, calc(100vw - 32px), max(240px, calc(100dvh - 255px)));
