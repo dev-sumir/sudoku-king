@@ -44,7 +44,7 @@ function App() {
     setLoaderKey((k) => k + 1);
     setIsLoading(true);
     try {
-      const res = await fetch(`http://localhost:8000/api/new-game?difficulty=${selectedLevel}`);
+      const res = await fetch(`https://sudoku-king.onrender.com/api/new-game?difficulty=${selectedLevel}`);
       if (!res.ok) throw new Error('Failed to fetch puzzle');
       const data = await res.json();
       pendingDataRef.current = data;
